@@ -88,10 +88,10 @@ int similaridade(char *s, char *t){
 }
 
 // Método para calcular a similaridade entre os genes
-double **calcularSimilaridades(GENE **arquivos, int n, int *i_melhor){
+double **calcularSimilaridades(GENE **arquivos, int n){
     // Alocamento da matriz de similaridade e definição de variáveis
     double **matriz;
-    int i, j, melhor = INT_MIN;
+    int i, j;
     matriz = (double **) malloc(sizeof(double*)*n);
     for(i=0;i<n;i++)
         matriz[i] =  (double*) malloc(sizeof(double)*n);
@@ -112,31 +112,9 @@ double **calcularSimilaridades(GENE **arquivos, int n, int *i_melhor){
 
                 // Matriz normalizada
                 matriz[i][j] = 1 - ((double)(similaridade(arquivos[i]->sequencia, arquivos[j]->sequencia) - maxSim)/(minSim - maxSim));
-                printf("%f \n", matriz[i][j]);
-
-
-                soma += matriz[i][j];
             }
         }
-
-        if(soma > melhor){
-            melhor = soma;
-            *i_melhor = i;
-            
-        }
     }
-
-    // // Guardar vetor de similaridade do gene com maior total
-    // int *similaridade = (int *) malloc(sizeof(int)*n);
-    // for(j=0;j<n;j++){
-    //     similaridade[j] = matriz[*i_melhor][j];
-    // }
-
-
-    // // Liberar memória
-    // for(i=0; i<n; i++)
-    //     free(matriz[i]);
-    // free(matriz);
 
     // Retornar matriz de similaridade
     return matriz;

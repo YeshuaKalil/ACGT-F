@@ -10,7 +10,7 @@
 #include <dirent.h>
 #include "raylib.h"
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
-#include "metodos.h"
+#include "metodos.h" // Métodos utilizados foram colocados em um arquivo separado
 
 // Método Principal do programa, coleta os arquivos de genes passados como argumento e armazena suas informações na estrutura GENE
 int main(int argc, char *argv[]){
@@ -64,15 +64,12 @@ int main(int argc, char *argv[]){
     }
 
     // Cálculo da similaridade entre os genes
-    int i_melhor = 0;
-    double **similaridade = calcularSimilaridades(arquivos, arqs, &i_melhor);
-    // printf("\nSimilaridade entre os genes:\n");
-    // for(i=0;i<argc-1;i++){
-    //     printf("%s: %d\n", arquivos[i]->nome, similaridade[i]);
-    // }
+    double **similaridade = calcularSimilaridades(arquivos, arqs);
 
+    // Cálculo da distância da frequência entre os genes
     double **freq = calcularDistFreq(arquivos, arqs);
 
+    // Matriz de proximidade fixa
     int mc[5][5] = {
         {0, 10, 9, 10, 11},
         {10, 0, 4, 2, 11},
@@ -83,22 +80,6 @@ int main(int argc, char *argv[]){
 
     // Geração de arquivo com tabela contendo todos os dados
     gerarTabela(arquivos, arqs, similaridade, codons);
-
-	// Prencher vetor distância
-	// int maxSim = arquivos[i_melhor-1]->tam*bi;
-	// for(i=0;i<argc-1;i++){
-	// 	if(i!=i_melhor) similaridade[i] = abs(similaridade[i]-maxSim);
-	// }
-
-	// Calcular passo
-	// double direcao[argc-1][2], dir = 0;
-	// for(i=0;i<argc-1;i++){
-	// 	if(i!=i_melhor) dir += 360/(argc-2);
-	// 	direcao[i][0] = cos(dir*PI/180) * similaridade[i]/100;
-	// 	direcao[i][1] = sin(dir*PI/180) * similaridade[i]/100;
-	// 	//printf("\nguyg: %d %d\n", similaridade[i]/100, dir);
-	// }
-
 
 	/* Criação da Janela*/
 
@@ -124,12 +105,11 @@ int main(int argc, char *argv[]){
 		ClearBackground(CLITERAL(Color){5,0,31,0});
         DrawTexture(fundo, 0, 0, WHITE);
 
-		// draw some text using the default font
-		//DrawText("", 200,200,20,WHITE);
-
+        // Desenhar pares na tela
 		for(i=0; i<arqs; i++){
             for(j=0; j<arqs; j++){
                 if(i != j){
+                    // Definir posição
                     int escala = 400;
 
                     float x = (float) escala * freq[i][j];
@@ -142,21 +122,19 @@ int main(int argc, char *argv[]){
                     if(t > 1.0f) t = 1.0f;
                     if(t < 0.0f) t = 0.0f;
 
+                    // Associar cor com base na matrix de proximidade
                     Color cor = {
                         (unsigned char)(255.0f * t),
                             0,
                         (unsigned char)(255.0f * (1.0f-t)),
                         255
                     };
-
+                
+                    // Desenhar ponto
                     DrawCircleV(pos, 10.0f, cor);
                 }
             }
         }
-		
-
-		// draw our texture to the screen
-		//DrawTexture(wabbit, 400, 200, WHITE);
 		
 		// end the frame and get ready for the next one  (display frame, poll input, etc...)
 		EndDrawing();
@@ -173,8 +151,15 @@ int main(int argc, char *argv[]){
     for(i=0;i<arqs;i++){
         free(arquivos[i]->sequencia);
         free(arquivos[i]);
+
+        free(freq[i]);
+        free(similaridade[i]);
     }
 
+    free(freq);
+    free(similaridade);
+
+    // Encerrar programa
     printf("\nPrograma finalizado com sucesso.\n");
 
     return 0;
