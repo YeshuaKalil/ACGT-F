@@ -168,12 +168,10 @@ double **calcularDistFreq(GENE **arquivos, int n){
                 double dist=0;
                 for(k=0;k<64;k++){
                     dist += pow(arquivos[i]->freq[k] - arquivos[j]->freq[k], 2);
-                    //printf("%f", (float) dist);
                 }
 
                 // A inversão da distância serve para uma melhor visualização do grafico
                 matriz[i][j] = 1 - pow(dist, 0.5);
-                printf("%f \n", (float)matriz[i][j]);
             }
         }
     }
@@ -181,6 +179,35 @@ double **calcularDistFreq(GENE **arquivos, int n){
 
     // Retornar matriz de distancias de frequencia
     return matriz;
+}
+
+int vazia(int *vet, int tam){
+    while(tam>0){
+        if(vet[tam]!=-1) return 1;
+        tam++;
+    } return 0;
+}
+
+int **calcularOrdem(double **similaridade, double **freq, int arqs){
+     // Alocamento da matriz de similaridade e definição de variáveis
+    int **matriz;
+    int i, j;
+    matriz = (int **) malloc(sizeof(int*)*n);
+    for(i=0;i<n;i++)
+        matriz[i] =  (int*) malloc(sizeof(int)*n);
+
+    for(i=0:i<arqs;i++){
+        int vet[arqs], k;
+        for(k=0;k<arqs;k++) vet[k] = k;
+
+        while(vazia(vet)==1){
+            int coesao = 0, i_melhor = -1;
+            for(k=0;k<arqs;k++) {
+                if(vet[k]==-1) continue;
+                
+            }
+        }
+    }
 }
 
 /* Métodos para cálculo de composição GC */
@@ -200,7 +227,7 @@ void calcularGC(char *sequencia, int tam, int *GC){
 
 // Método para gerar a tabela com os dados dos genes e similaridade em novo arquivo
 void gerarTabela(GENE **arquivos, int n, double **similaridade, char codons[64][4]){
-    FILE *arquivo = fopen("src/resultados/tabela.txt", "w");
+    FILE *arquivo = fopen("resultados/tabela.txt", "w");
     if(arquivo == NULL){
         printf("Erro ao criar o arquivo tabela.txt.\n");
         return;

@@ -14,6 +14,16 @@ typedef struct gene{
     double freq[64];
 }GENE;
 
+typedef struct ordem{
+  int info;
+  struct ordem *prox;
+} ORD;
+
+ORD* insere(ORD *l, int elem);
+void imprime(ORD *l);
+void libera(ORD *l);
+ORD* retira(ORD *l, int elem);
+
 /* Método de leitura de arquivo, guarda o tamanho e retorna a sequência do gene */
 char *lerArquivo(char *nomeArquivo, int *tam);
 
@@ -22,7 +32,7 @@ char *lerArquivo(char *nomeArquivo, int *tam);
 int p(char *s, char *t, int i, int j);
 int max(int a, int b, int c);
 int similaridade(char *s, char *t);
-double **calcularSimilaridades(GENE **arquivos, int n, int *i_melhor);
+double **calcularSimilaridades(GENE **arquivos, int n);
 
 /* Métodos para cálculo de frequência */
 
@@ -32,6 +42,8 @@ double **calcularDistFreq(GENE **arquivos, int n);
 /* Métodos para cálculo de composição GC */
 
 void calcularGC(char *sequencia, int tam, int *GC);
+
+int **calcularOrdem(double **similaridade, double **freq);
 
 /* Métodos para geração de tabela */
 
