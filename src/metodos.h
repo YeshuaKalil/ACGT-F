@@ -10,19 +10,9 @@
 typedef struct gene{
     char *nome;
     char *sequencia;
-    int tam, GC;
+    int tam;
     double freq[64];
 }GENE;
-
-typedef struct ordem{
-  int info;
-  struct ordem *prox;
-} ORD;
-
-ORD* insere(ORD *l, int elem);
-void imprime(ORD *l);
-void libera(ORD *l);
-ORD* retira(ORD *l, int elem);
 
 /* Método de leitura de arquivo, guarda o tamanho e retorna a sequência do gene */
 char *lerArquivo(char *nomeArquivo, int *tam);
@@ -39,12 +29,6 @@ double **calcularSimilaridades(GENE **arquivos, int n);
 void acharFreq(char *sequencia, int tam, double *freq, char codons[64][4]);
 double **calcularDistFreq(GENE **arquivos, int n);
 
-/* Métodos para cálculo de composição GC */
-
-void calcularGC(char *sequencia, int tam, int *GC);
-
-int **calcularOrdem(double **similaridade, double **freq);
-
 /* Métodos para geração de tabela */
 
-void gerarTabela(GENE **arquivos, int n, double **similaridade, char codons[64][4]);
+void gerarTabela(GENE **arquivos, int n, double **similaridade, char codons[64][4], char *nome);

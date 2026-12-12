@@ -1,8 +1,5 @@
 /****   Algoritmo ACGT-F   ****/
 
-// Para fazer: Corrigir método de geração de tabela
-
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,11 +7,6 @@
 #include "raylib.h"
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
 #include "metodos.h" // Métodos utilizados foram colocados em um arquivo separado
-
-// typedef struct ordem{
-//     GENE *gene;
-//     struct ordem *prox;
-// }ORDEM;
 
 // Método Principal do programa, coleta os arquivos de genes passados como argumento e armazena suas informações na estrutura GENE
 int main(int argc, char *argv[]){
@@ -43,7 +35,6 @@ int main(int argc, char *argv[]){
         char path[] = "genes\\"; // Diretório em que deve ser colocada a pasta com os genes
         int tamPath = strlen(path), tamEnt = strlen(argv[1]);
         char *newPath = (char *) malloc(sizeof(char)*(tamPath-1+tamEnt));
-        int preencher;
         strcpy(newPath, path);
         strcat(newPath, argv[1]);
 
@@ -65,8 +56,7 @@ int main(int argc, char *argv[]){
                 // Leitura do arquivo e armazenamento da sequência e tamanho
                 arquivos[arqs-1]->sequencia = lerArquivo(arquivos[arqs-1]->nome, &tam);
                 arquivos[arqs-1]->tam = tam;
-                // Cálculo da composição GC e frequência de códons
-                calcularGC(arquivos[arqs-1]->sequencia, arquivos[arqs-1]->tam, &arquivos[arqs-1]->GC);
+                // Cálculo da frequência de códons
                 acharFreq(arquivos[arqs-1]->sequencia, arquivos[arqs-1]->tam, &arquivos[arqs-1]->freq[0], codons);
             }
             closedir (dir);
@@ -75,6 +65,7 @@ int main(int argc, char *argv[]){
             perror (newPath);
             return EXIT_FAILURE;
         }
+        free(newPath);
     }
 
     // Cálculo da similaridade entre os genes
@@ -82,14 +73,6 @@ int main(int argc, char *argv[]){
 
     // Cálculo da distância da frequência entre os genes
     double **freq = calcularDistFreq(arquivos, arqs);
-
-    int **ordens = calcularOrdem(similaridade, freq);
-    for(i=0;i<arqs;i++){
-        for(j=0;j<arqs;j++){
-            printf("%d ", ordens[i][j]); 
-        }
-        printf("\n");
-    }
 
     // Matriz de proximidade fixa
     int mc[5][5] = {
@@ -101,7 +84,7 @@ int main(int argc, char *argv[]){
     };
 
     // Geração de arquivo com tabela contendo todos os dados
-    gerarTabela(arquivos, arqs, similaridade, codons);
+    gerarTabela(arquivos, arqs, similaridade, codons, argv[1]);
 
 	/* Criação da Janela*/
 

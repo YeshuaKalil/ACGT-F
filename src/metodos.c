@@ -181,60 +181,34 @@ double **calcularDistFreq(GENE **arquivos, int n){
     return matriz;
 }
 
-int vazia(int *vet, int tam){
-    while(tam>0){
-        if(vet[tam]!=-1) return 1;
-        tam++;
-    } return 0;
-}
-
-int **calcularOrdem(double **similaridade, double **freq, int arqs){
-     // Alocamento da matriz de similaridade e definição de variáveis
-    int **matriz;
-    int i, j;
-    matriz = (int **) malloc(sizeof(int*)*n);
-    for(i=0;i<n;i++)
-        matriz[i] =  (int*) malloc(sizeof(int)*n);
-
-    for(i=0:i<arqs;i++){
-        int vet[arqs], k;
-        for(k=0;k<arqs;k++) vet[k] = k;
-
-        while(vazia(vet)==1){
-            int coesao = 0, i_melhor = -1;
-            for(k=0;k<arqs;k++) {
-                if(vet[k]==-1) continue;
-                
-            }
-        }
-    }
-}
-
-/* Métodos para cálculo de composição GC */
-
-// Método para calcular a composição GC de uma sequência
-void calcularGC(char *sequencia, int tam, int *GC){
-    int i, count = 0;
-    for(i=0;i<tam;i++){
-        if(sequencia[i] == 'G' || sequencia[i] == 'C'){
-            count++;
-        }
-    }
-    *GC = count;
-}
-
 /* Métodos para geração de tabela */
 
 // Método para gerar a tabela com os dados dos genes e similaridade em novo arquivo
-void gerarTabela(GENE **arquivos, int n, double **similaridade, char codons[64][4]){
-    FILE *arquivo = fopen("resultados/tabela.txt", "w");
+void gerarTabela(GENE **arquivos, int n, double **similaridade, char codons[64][4], char *nome){
+    // Construir caminho para o arquivo
+    char path[] = "resultados\\",  ext[] = ".txt";
+    int tamPath = strlen(path), tamEnt = strlen(nome)-1, tamExt = strlen(ext);
+    char *nomeArq = (char *) malloc(sizeof(char)*(tamPath+tamEnt+tamExt+1));
+    strcpy(nomeArq, path);
+    strncat(nomeArq, nome, tamEnt);
+    strcat(nomeArq, ext);
+    FILE *arquivo = fopen(nomeArq, "w");
     if(arquivo == NULL){
-        printf("Erro ao criar o arquivo tabela.txt.\n");
+        printf("Erro ao criar o arquivo %s.\n", nomeArq);
         return;
     }
 
+    int tamDir = 6;
+    int parteDir = tamDir+tamEnt+1; // Tamanho de genes\nome_pasta\, para cortar quando mostrar o nome na tabela
+
+
     // Cabeçalho da tabela
-    fprintf(arquivo, "%-25.20s %-25.20s %-25.20s %-25.20s", "Nome do Gene", "Tamanho", "Composicao GC(%)", "Similaridade");
+    fprintf(arquivo, "%-25.20s%-25.20s", "Nome do Gene", "Tamanho");
+    for(int j=0;j<n;j++){
+        int totalTam = strlen(arquivos[j]->nome+parteDir) - tamExt;
+        if(totalTam>20) totalTam = 20;
+        fprintf(arquivo, "%-25.*s", totalTam, arquivos[j]->nome + parteDir);
+    }
     for(int i=0;i<64;i++){
     	fprintf(arquivo, "%-25.20s", codons[i]);
     }
@@ -242,13 +216,18 @@ void gerarTabela(GENE **arquivos, int n, double **similaridade, char codons[64][
 
     // Preenchimento da tabela com os dados dos genes e similaridade
     for(int i=0;i<n;i++){
-        fprintf(arquivo, "%-25.20s %-25.d %-25.2f ", arquivos[i]->nome, arquivos[i]->tam, (float)arquivos[i]->GC/arquivos[i]->tam*100);
-        fprintf(arquivo, "%-25.1d", *similaridade[i]);
+        int totalTam = strlen(arquivos[i]->nome+parteDir) - tamExt;
+        if(totalTam>20) totalTam = 20;
+        fprintf(arquivo, "%-25.*s%-25d", totalTam, arquivos[i]->nome + parteDir, arquivos[i]->tam);
+        for(int j=0;j<n;j++){
+             fprintf(arquivo, "%-25.5f", similaridade[i][j]);
+        }
         for(int j=0;j<64;j++){
-             fprintf(arquivo, "%-25.1d", arquivos[i]->freq[j]);
+             fprintf(arquivo, "%-25.5f", arquivos[i]->freq[j]);
         }
         fprintf(arquivo, "\n");
     }
 
     fclose(arquivo);
+    free(nomeArq);
 }
