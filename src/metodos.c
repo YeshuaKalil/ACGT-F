@@ -203,27 +203,27 @@ void gerarTabela(GENE **arquivos, int n, double **similaridade, char codons[64][
 
 
     // Cabeçalho da tabela
-    fprintf(arquivo, "%-25.20s%-25.20s", "Nome do Gene", "Tamanho");
+    fprintf(arquivo, "%-30.25s%-30.25s", "Nome do Gene", "Tamanho");
     for(int j=0;j<n;j++){
         int totalTam = strlen(arquivos[j]->nome+parteDir) - tamExt;
-        if(totalTam>20) totalTam = 20;
-        fprintf(arquivo, "%-25.*s", totalTam, arquivos[j]->nome + parteDir);
+        if(totalTam>25) totalTam = 25;
+        fprintf(arquivo, "%-30.*s", totalTam, arquivos[j]->nome + parteDir);
     }
     for(int i=0;i<64;i++){
-    	fprintf(arquivo, "%-25.20s", codons[i]);
+    	fprintf(arquivo, "%-30.25s", codons[i]);
     }
     fprintf(arquivo, "\n");
 
     // Preenchimento da tabela com os dados dos genes e similaridade
     for(int i=0;i<n;i++){
         int totalTam = strlen(arquivos[i]->nome+parteDir) - tamExt;
-        if(totalTam>20) totalTam = 20;
-        fprintf(arquivo, "%-25.*s%-25d", totalTam, arquivos[i]->nome + parteDir, arquivos[i]->tam);
+        if(totalTam>25) totalTam = 25;
+        fprintf(arquivo, "%-30.*s%-30d", totalTam, arquivos[i]->nome + parteDir, arquivos[i]->tam);
         for(int j=0;j<n;j++){
-             fprintf(arquivo, "%-25.5f", similaridade[i][j]);
+             fprintf(arquivo, "%-30.5f", similaridade[i][j]);
         }
         for(int j=0;j<64;j++){
-             fprintf(arquivo, "%-25.5f", arquivos[i]->freq[j]);
+             fprintf(arquivo, "%-30.5f", arquivos[i]->freq[j]);
         }
         fprintf(arquivo, "\n");
     }
